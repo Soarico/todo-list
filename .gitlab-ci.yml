@@ -1,0 +1,68 @@
+stages:
+  - prebuild
+  - docker_build
+
+# 1) Проверяем, что проект собирается Vite'ом
+prebuild:
+  stage: prebuild
+  image: node:20-alpine
+  variables:
+    NPM_CONFIG_FUND: "false"
+    NPM_CONFIG_AUDIT: "false"
+    NPM_CONFIG_PRODUCTION: "false"
+  cache:
+    key: ${CI_COMMIT_REF_SLUG}
+    paths:
+      - node_modules/
+  script:
+    - |
+      set -e
+
+      echo "Node version:"
+      node -v
+
+      if [ -f package-lock.json ]; then
+        echo "Using npm ci with dev deps"
+        npm ci --include=dev
+      else
+        echo "Using npm install with dev deps"
+        npm install --include=dev --no-audit --no-fund
+      fi
+
+      npm run build    # Vite build → dist/
+  # only:
+  #   - cicd-docker
+
+# 2) Kaniko: сборка Docker-образа и пуш в Docker Hub
+docker-build:
+  stage: docker_build
+  image: gcr.io/kaniko-project/executor:debug
+  script: |
+    set -e
+
+    DOCKER_HUB_USERNAME="slavanemerlow"
+    DOCKER_HUB_TOKEN="dckr_pat_bCcahzyP2aLV-aMfnUoTRs37arE"
+
+    IMAGE_NAME="docker.io/${DOCKER_HUB_USERNAME}/todo-vite-final"
+
+    echo "Building image: $IMAGE_NAME"
+
+    mkdir -p /kaniko/.docker
+    cat > /kaniko/.docker/config.json <<EOF
+    {
+      "auths": {
+        "https://index.docker.io/v1/": {
+          "username": "${DOCKER_HUB_USERNAME}",
+          "password": "${DOCKER_HUB_TOKEN}"
+        }
+      }
+    }
+    EOF
+
+    /kaniko/executor \
+      --context "${CI_PROJECT_DIR}" \
+      --dockerfile "${CI_PROJECT_DIR}/Dockerfile" \
+      --destination "${IMAGE_NAME}:${CI_COMMIT_SHA}" \
+      --destination "${IMAGE_NAME}:latest"
+  # only:
+  #   - cicd-docker

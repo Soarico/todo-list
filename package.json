@@ -1,0 +1,28 @@
+{
+  "name": "module-1-todo-list",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Необходимо запушить в этот репозиторий последние изменения по вашему todo-list",
+  "main": "index.js",
+  "scripts": {
+    "dev": "node ./node_modules/vite/bin/vite.js",
+    "build": "node ./node_modules/vite/bin/vite.js build",
+    "preview": "node ./node_modules/vite/bin/vite.js preview",
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "build:watch": "tsc --watch",
+    "start": "node dist/main.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git@gitlab.education.tbank.ru:tclass-frontend-angular-2025/Students/marianepom555/Projects/module-1-todo-list.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@types/node": "^24.8.1",
+    "typescript": "^5.9.3",
+    "vite": "^7.2.4"
+  }
+}
